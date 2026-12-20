@@ -9,6 +9,13 @@ let checked = 0;
 const files = new Map(pages.map(page => [page, readFileSync(join('dist', page), 'utf8')]));
 
 for (const [page, html] of files) {
+  // The RSS redirect does not represent a page view.
+  const trackers = html.match(/<script\b[^>]*\bsrc="https:\/\/analytics\.bleext\.com\/tracker\.js"[^>]*>/g) ?? [];
+  assert.equal(trackers.length, page === 'feed/rss/index.html' ? 0 : 1, `Unexpected tracker count on ${page}`);
+  if (trackers.length) {
+    assert.match(trackers[0], /\bdefer\b/, `Tracker must be deferred on ${page}`);
+    assert.ok(trackers[0].includes('data-project="pk_8b7RICZGMUV2icvqsqEv-Nhz"'), `Wrong analytics project on ${page}`);
+  }
   const base = new URL(page, site);
   for (const [, value] of html.matchAll(/\s(?:href|src|srcset)="([^"]+)"/g)) {
     const url = new URL(value, base);
