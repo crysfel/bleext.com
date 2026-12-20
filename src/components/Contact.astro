@@ -1,0 +1,59 @@
+---
+import Icon from './Icon.astro';
+import { email } from '../lib/products';
+---
+<dialog id="contact" aria-labelledby="contact-heading">
+  <div class="content">
+    <form method="dialog"><button aria-label="Close"><Icon name="close"/></button></form>
+    <h2 id="contact-heading">Get in touch</h2>
+    <p>Have a question about an app or an idea for your church? Write to us at</p>
+    <a class="address" href={`mailto:${email}`}>{email}</a>
+    <div class="actions">
+      <a class="btn" href={`mailto:${email}`}>Write an email <Icon name="upRight" size={17}/></a>
+      <button class="text-link" type="button" id="copy">
+        <Icon name="copy" size={17}/><span aria-live="polite">Copy address</span>
+      </button>
+    </div>
+  </div>
+</dialog>
+<script>
+  const dialog = document.querySelector<HTMLDialogElement>('#contact')!;
+  document.querySelectorAll('[data-contact]').forEach(link => {
+    link.addEventListener('click', event => {
+      if (!dialog.showModal) return;
+      event.preventDefault();
+      dialog.showModal();
+    });
+  });
+  dialog.addEventListener('click', event => {
+    if (event.target === dialog) dialog.close();
+  });
+  const copy = dialog.querySelector<HTMLButtonElement>('#copy')!;
+  const address = dialog.querySelector('.address')!;
+  const result = copy.querySelector('span')!;
+  copy.addEventListener('click', async () => {
+    try {
+      await navigator.clipboard.writeText(address.textContent!);
+      result.textContent = 'Copied!';
+    } catch {
+      const range = new Range();
+      range.selectNodeContents(address);
+      window.getSelection()?.removeAllRanges();
+      window.getSelection()?.addRange(range);
+      result.textContent = 'Address selected';
+    }
+    setTimeout(() => result.textContent = 'Copy address', 2400);
+  });
+</script>
+<style>
+  dialog { background: var(--paper); width: min(490px, 90vw); border-radius: 24px; border: none; padding: 0; color: var(--ink); }
+  dialog::backdrop { background: #081d3199; }
+  .content { padding: clamp(28px, 5vw, 44px); }
+  form { position: absolute; top: 16px; right: 16px; }
+  form button { background: #eaf0ef; border-radius: 50%; padding: 10px; }
+  h2 { font-size: clamp(30px, 6vw, 40px); }
+  p { font-size: 17px; margin: 24px 0 8px; }
+  .address { font-size: 21px; font-weight: 620; color: var(--blue); }
+  .actions { display: flex; flex-wrap: wrap; align-items: center; gap: 24px; margin-top: 32px; }
+  .text-link { font-size: 15px; }
+</style>

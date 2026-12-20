@@ -1,0 +1,70 @@
+---
+import Base from '../../layouts/Base.astro';
+import Icon from '../../components/Icon.astro';
+import ProductGallery from '../../components/ProductGallery.astro';
+import { products, type Product } from '../../lib/products';
+
+export function getStaticPaths() {
+  return products.map(product => ({ params: { slug: product.slug }, props: { product } }));
+}
+
+interface Props { product: Product }
+const { product: p } = Astro.props;
+---
+<Base title={`${p.name} — Bleext`} description={p.summary} image={`/art/${p.key}.webp`}>
+  <div class={`wrap detail ${p.key}`}>
+    <a class="text-link back" href="/#products"><Icon name="back" size={17}/> All products</a>
+    <div class="overview">
+      <section>
+        <div class="app">
+          <img class="app-icon" src={`/products/${p.key}/${p.icon}`} width="62" height="62" alt=""/>
+          <div><h1>{p.name}</h1><span>{p.platform}</span></div>
+        </div>
+        <p class="headline">{p.headline}</p>
+        <p>{p.intro}</p>
+        <div class="actions">
+          {p.actions.map(action => (
+            <a class="btn" href={action.href}>{action.label} <Icon name="upRight" size={17}/></a>
+          ))}
+        </div>
+        <a class="text-link" href={p.website}>Visit the {p.name} website <Icon name="upRight" size={16}/></a>
+      </section>
+      <ProductGallery product={p}/>
+    </div>
+    <section class="features">
+      <div>
+        <h2>What you can do</h2>
+        <ul>
+          {p.features.map(text => <li><Icon name="check" size={21}/>{text}</li>)}
+        </ul>
+      </div>
+      <img src={`/art/${p.key}.webp`} width="900" height="383" alt=""/>
+    </section>
+  </div>
+</Base>
+<style>
+  .detail { padding-block: 36px clamp(64px, 6vw, 100px); }
+  .back { font-size: 15px; }
+  .overview { display: grid; grid-template-columns: .95fr 1.05fr; align-items: center; gap: 6%; margin-block: 38px clamp(60px, 6vw, 100px); }
+  .app { display: flex; align-items: center; gap: 18px; }
+  h1 { font: 680 clamp(23px, 2vw, 29px)/1.2 'DM Sans', system-ui, sans-serif; letter-spacing: -.036em; }
+  .app span { display: block; margin-top: 3px; color: var(--text); font-size: 16px; }
+  .headline { margin: 28px 0 20px; color: var(--ink); font: 550 clamp(42px, 4.3vw, 65px)/1.05 var(--serif); letter-spacing: -.04em; text-wrap: balance; }
+  .actions { display: flex; gap: 12px; flex-wrap: wrap; margin: 32px 0 24px; }
+  .features { display: grid; grid-template-columns: 1.05fr 1fr; align-items: center; gap: 6%; padding-top: 60px; border-top: 1px solid var(--line); }
+  .features img { grid-area: 1 / 1; width: 100%; border-radius: 22px; }
+  h2 { font-size: clamp(34px, 3vw, 46px); }
+  ul { display: grid; gap: 14px; list-style: none; padding: 0; margin-top: 26px; }
+  li { display: flex; gap: 14px; font-size: 18px; line-height: 1.55; color: var(--text); }
+  li :global(svg) { margin-top: 3px; color: var(--blue); }
+  @media(max-width: 900px) {
+    .overview, .features { grid-template-columns: 1fr; gap: 36px; }
+    .features img { grid-area: auto; }
+    .detail { max-width: 650px; }
+    li { font-size: 17px; }
+  }
+  @media(max-width: 450px) {
+    .actions .btn { padding-inline: 17px; gap: 10px; }
+    .detail { padding-top: 26px; }
+  }
+</style>

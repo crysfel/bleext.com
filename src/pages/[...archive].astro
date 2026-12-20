@@ -1,0 +1,130 @@
+---
+import Base from '../layouts/Base.astro';
+import Icon from '../components/Icon.astro';
+import { publishedPosts, formatDate, slug, type Post } from '../lib/blog';
+
+export async function getStaticPaths() {
+  const all = await publishedPosts();
+  const routes = new Map<string, { title: string; posts: Post[]; canonical?: string }>();
+  routes.set('blog', { title: 'The Bleext blog', posts: all });
+  for (const field of ['tag', 'category'] as const) {
+    const labels = new Set(all.flatMap(post => field === 'tag' ? post.data.tags : [post.data.category]));
+    for (const label of labels) {
+      const posts = all.filter(post => field === 'tag' ? post.data.tags.includes(label) : post.data.category === label);
+      routes.set(`${field}/${slug(label)}`, { title: field === 'tag' ? `#${label}` : label, posts });
+    }
+  }
+
+  // The old blog paginated every 10 posts. Keep those archive links useful.
+  const byCrysfel = all.filter(post => post.data.author === 'Crysfel Villa');
+  routes.set('author/crysfel', { title: 'Crysfel Villa', posts: byCrysfel });
+  for (const route of ['blog', 'category/programming', 'author/crysfel']) {
+    const archive = routes.get(route);
+    if (!archive) continue;
+    const prefix = route === 'blog' ? '' : route + '/';
+    routes.set(prefix + 'page/2', {
+      title: 'Earlier posts',
+      posts: archive.posts.length > 10 ? archive.posts.slice(10) : archive.posts,
+      canonical: '/' + route + '/',
+    });
+  }
+  return Array.from(routes, ([archive, props]) => ({ params: { archive }, props }));
+}
+
+interface Props { title: string; posts: Post[]; canonical?: string }
+const { title, posts, canonical } = Astro.props;
+const main = Astro.params.archive === 'blog';
+const categories = Array.from(new Set(posts.map(p => p.data.category))).sort();
+---
+<Base title={main ? 'Blog — Bleext' : `${title} — Bleext Blog`} description="Programming tutorials, product design, and notes on building software from the team at Bleext." canonical={canonical}>
+  <section class="wrap archive">
+    {!main && <a class="text-link back" href="/blog/"><Icon name="back" size={17}/>All posts</a>}
+    <h1>{title}</h1>
+    {main && <p class="subtitle">Programming tutorials and notes on building software at Bleext.</p>}
+    <div class="filters">
+      <label class="search">
+        <Icon name="search"/>
+        <input type="search" placeholder="Search posts" aria-label="Search posts" autocomplete="off"/>
+      </label>
+      {categories.length > 1 &&
+        <select aria-label="Filter by category">
+          <option value="">All categories</option>
+          {categories.map(category => <option value={category}>{category}</option>)}
+        </select>
+      }
+    </div>
+    <div id="results" role="status" aria-live="polite"></div>
+    <div class="entries">
+      {posts.map(({id, data}) => (
+        <article data-category={data.category} data-tags={data.tags.join(' ')}>
+          <a href={`/post/${id}/`}>
+            <div class="meta">
+              <time datetime={data.date.toISOString()}>{formatDate(data.date)}</time>
+              <span>{data.category}</span>
+            </div>
+            <h2>{data.title}</h2>
+            <p>{data.description}</p>
+            <Icon name="arrow" size={24}/>
+          </a>
+        </article>
+      ))}
+    </div>
+    <button class="text-link" type="button" id="clear" hidden>Clear filters <Icon name="close" size={17}/></button>
+  </section>
+</Base>
+<script>
+  const field = document.querySelector<HTMLInputElement>('.search input')!;
+  const category = document.querySelector<HTMLSelectElement>('.filters select');
+  const posts = Array.from(document.querySelectorAll('article'));
+  const status = document.querySelector('#results')!;
+  const clear = document.querySelector<HTMLButtonElement>('#clear')!;
+  function update() {
+    const words = field.value.toLowerCase().trim().split(/\s+/);
+    const filter = category?.value;
+    let count = 0;
+    for (const post of posts) {
+      const haystack = (post.textContent + ' ' + post.dataset.tags).toLowerCase();
+      post.hidden = (!!filter && post.dataset.category !== filter) || !words.every(word => haystack.includes(word));
+      if (!post.hidden) count++;
+    }
+    status.textContent = count === 0 ? 'No posts found.' : count === posts.length ? '' : `${count} ${count === 1 ? 'post' : 'posts'} found`;
+    clear.hidden = count > 0;
+  }
+  field.addEventListener('input', update);
+  category?.addEventListener('change', update);
+  clear.addEventListener('click', () => {
+    field.value = '';
+    if (category) category.value = '';
+    update();
+    field.focus();
+  });
+  window.addEventListener('pageshow', update);
+</script>
+<style>
+  .archive { max-width: 930px; padding: clamp(48px, 6vw, 90px) 0 88px; }
+  .back { margin-bottom: 32px; }
+  .subtitle { font-size: clamp(18px, 1.5vw, 22px); margin-top: 16px; }
+  .filters { display: flex; gap: 16px; margin: 38px 0; }
+  .search, select { display: flex; align-items: center; gap: 12px; height: 52px; border: 1px solid #c9d4d8; border-radius: 13px; background: white; padding: 0 18px; }
+  .search { flex: 1; color: #5b6d78; }
+  .search:focus-within { outline: 2px solid var(--blue); }
+  input { outline: none; border: none; min-width: 0; width: 100%; padding: 10px 0; color: var(--ink); }
+  select { cursor: pointer; color: var(--ink); font: inherit; border-right: 14px solid transparent; outline: 1px solid #c9d4d8; outline-offset: -1px; }
+  select:focus-visible { outline: 2px solid var(--blue); }
+  #results:not(:empty) { margin: 24px 0; color: var(--text); }
+  article { border-top: 1px solid var(--line); }
+  article a { display: block; padding: 34px 10% 34px 0; position: relative; }
+  article :global(svg) { position: absolute; right: 0; top: calc(50% - 12px); transition: transform .18s; }
+  .meta { display: flex; flex-wrap: wrap; gap: 12px; color: var(--text); font-size: 15px; }
+  .meta span { color: var(--blue); font-weight: 600; }
+  h2 { margin: 13px 0; font: 630 clamp(24px, 2.1vw, 31px)/1.24 'DM Sans', system-ui, sans-serif; letter-spacing: -.03em; }
+  article a:hover h2 { color: var(--blue); }
+  article a:hover :global(svg) { transform: translateX(4px); }
+  @media(max-width: 580px) {
+    .filters { flex-direction: column; margin: 28px 0; gap: 12px; }
+    .search { flex: auto; }
+    article a { padding: 26px 0; }
+    article :global(svg) { top: 24px; width: 20px; }
+    .meta { font-size: 14px; }
+  }
+</style>

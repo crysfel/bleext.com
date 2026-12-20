@@ -1,0 +1,101 @@
+---
+import Base from '../layouts/Base.astro';
+import Icon from '../components/Icon.astro';
+import Products from '../components/Products.astro';
+import { publishedPosts, formatDate } from '../lib/blog';
+import { email } from '../lib/products';
+
+const latest = (await publishedPosts()).slice(0, 3);
+---
+<Base title="Bleext — Software for Christian ministry"
+  description="Explore Adventist Hymnal, AdventClubs, and Solfege. Bleext builds software for worship, youth ministry, and music education.">
+  <section class="hero">
+    <picture>
+      <source media="(max-width: 760px)" srcset="/art/landscape-compact.webp" width="1561" height="1008"/>
+      <img class="landscape" src="/art/landscape.webp" alt="" width="2022" height="778" fetchpriority="high"/>
+    </picture>
+    <div class="wrap hero-content">
+      <h1>Software for<br/> Christian <em>ministry.</em></h1>
+      <p>Bleext builds apps that help churches lead worship, run&nbsp;youth clubs, and teach music.</p>
+      <a href="#products" class="btn blue">Explore our products <Icon name="down" size={19}/></a>
+    </div>
+  </section>
+  <Products/>
+  <section id="about">
+    <div class="wrap about">
+      <img src="/art/about.webp" alt="Three church volunteers gathered around a laptop and an open hymnal." width="1160" height="870" loading="lazy"/>
+      <div>
+        <h2>About Bleext</h2>
+        <p>Bleext is a software company rooted in Adventist worship and youth ministry. We build tools for churches and Christian organizations across denominations.</p>
+        <p>We want volunteers to have more time for the people they serve. That can mean giving families a simple way to register for a club or helping a worship leader find the right hymn in seconds.</p>
+        <a class="text-link" href={`mailto:${email}`} data-contact>Get in touch <Icon name="upRight" size={17}/></a>
+      </div>
+    </div>
+  </section>
+  {latest.length > 0 &&
+    <section class="wrap news">
+      <div class="blog-title">
+        <h2>From the blog</h2>
+        <a class="text-link" href="/blog/">View all posts <Icon name="arrow" size={18}/></a>
+      </div>
+      {latest.map(post => (
+        <a class="post" href={`/post/${post.id}/`}>
+          <time datetime={post.data.date.toISOString()}>{formatDate(post.data.date)}</time>
+          <h3>{post.data.title}</h3>
+          <Icon name="arrow" size={23}/>
+        </a>
+      ))}
+    </section>
+  }
+</Base>
+<style>
+  .hero { position: relative; isolation: isolate; overflow: hidden; background: var(--cream); min-height: clamp(455px, 36.7vw, 658px); }
+  picture { position: absolute; inset: 0; z-index: -1; }
+  .landscape { width: 100%; height: 100%; object-fit: cover; object-position: center 30%; }
+  .hero-content { padding-block: clamp(48px, 4.1vw, 80px) 102px; }
+  h1 { font-size: clamp(53px, 5.7vw, 92px); line-height: 1.035; font-weight: 550; letter-spacing: -.034em; word-spacing: .015em; }
+  h1 em { color: var(--blue); font-weight: 500; }
+  .hero-content p { margin-block: clamp(18px, 1.65vw, 26px) clamp(24px, 2.15vw, 34px); font-size: clamp(17px, 1.39vw, 21px); width: min(36.5vw, 490px); letter-spacing: -.012em; line-height: 1.5; }
+  .hero .btn { font-size: 16px; min-height: 54px; padding-inline: 26px; }
+  #about { background: var(--cream); }
+  .about, .news { padding-block: clamp(64px, 7vw, 100px); }
+  .about { display: grid; grid-template-columns: 1fr 1fr; align-items: center; gap: 7.4%; }
+  .about img { border-radius: 24px; width: 100%; }
+  .about h2 { margin-bottom: 26px; }
+  .about p { margin-bottom: 18px; }
+  .about a { margin-top: 10px; }
+  .blog-title { display: flex; gap: 20px; justify-content: space-between; align-items: center; margin-bottom: 33px; }
+  .post { display: flex; align-items: center; gap: 32px; border-top: 1px solid var(--line); padding-block: 26px; }
+  .post h3 { max-width: 810px; font-weight: 550; line-height: 1.35; }
+  .post:hover { color: var(--blue); }
+  time { color: var(--text); flex: none; width: 122px; }
+  .post :global(svg) { margin-left: auto; }
+  @media(min-width: 1800px) {
+    .hero { min-height: max(658px, 34vw); }
+    .landscape { object-position: center 60%; }
+    .hero-content { padding-top: 80px; }
+    h1 { font-size: min(4.8vw, 100px); }
+  }
+  @media(max-width: 940px) {
+    .hero { min-height: 424px; }
+    .landscape { object-position: 62% 50%; }
+    .hero-content { padding-top: 42px; }
+    .hero-content p { width: 43vw; }
+    h1 { font-size: 5.8vw; }
+    .hero .btn { min-height: 48px; font-size: 15px; }
+  }
+  @media(max-width: 760px) {
+    .hero { display: flex; flex-direction: column; }
+    .hero-content { padding: 42px 0 0; }
+    h1 { font-size: min(10.1vw, 66px); line-height: 1.04; }
+    .hero-content p { font-size: clamp(17px, 3vw, 19px); width: min(100%, 480px); margin-block: 20px 24px; }
+    picture { order: 1; position: relative; margin-top: -5vw; }
+    .landscape { height: auto; mask-image: linear-gradient(transparent, black 18%); }
+    .about { grid-template-columns: 1fr; gap: 32px; }
+    .about h2 { margin-bottom: 18px; }
+    .blog-title { align-items: start; flex-direction: column; margin-bottom: 24px; }
+    .post { display: grid; grid-template-columns: 1fr auto; gap: 10px 18px; padding-block: 22px; }
+    .post h3 { font-size: 20px; }
+    .post time { font-size: 15px; grid-column: span 2; }
+  }
+</style>

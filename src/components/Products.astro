@@ -1,0 +1,94 @@
+---
+import Icon from './Icon.astro';
+import { products, email } from '../lib/products';
+---
+<section class="wrap products" id="products" aria-labelledby="products-title">
+  <h2 id="products-title">Our products</h2>
+  <div class="cards">
+    {products.map(p => (
+      <a class={`card ${p.key}`} href={`/products/${p.slug}/`}>
+        <div class="card-content">
+          <div class="card-head">
+            <img class="app-icon" width="56" height="56" alt="" src={`/products/${p.key}/${p.icon}`}/>
+            <div>
+              <h3>{p.name}</h3>
+              <span>{p.platform}</span>
+            </div>
+            <div class="go"><Icon name="upRight"/></div>
+          </div>
+          <p>{p.summary}</p>
+        </div>
+        <img class="art" src={`/art/${p.key}.webp`} alt="" width="900" height="383"/>
+      </a>
+    ))}
+  </div>
+  <aside class="future">
+    <svg width="68" height="68" viewBox="0 0 68 68" fill="none" aria-hidden="true">
+      <circle cx="34" cy="34" r="34" fill="#ffefc5"/>
+      <g stroke="#173d54" stroke-linejoin="round" stroke-linecap="round" stroke-width="2.1">
+        <path d="M13 51h42M17 50V33l17-7 17 7v17M34 13v9m-4-6h8M27 51V28l7-6 7 6v23" fill="#fffaf1"/>
+        <path d="M31 51v-8a3 3 0 0 1 6 0v8m-15-13v5m24-5v5M34 30v4"/>
+      </g>
+    </svg>
+    <div>
+      <span class="eyebrow">In development</span>
+      <h3>Church management software</h3>
+      <p>We’re building a new tool for church leaders. What would help your team?</p>
+    </div>
+    <a href={`mailto:${email}?subject=Church%20management%20software`} class="text-link">Share your ideas <Icon name="upRight" size={17}/></a>
+  </aside>
+</section>
+<style>
+  .products { padding-block: clamp(38px, 3.35vw, 56px) clamp(60px, 6vw, 92px); }
+  .cards { margin-top: clamp(24px, 2vw, 32px); display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: clamp(16px, 1.7vw, 26px); }
+  .card { display: flex; container-type: inline-size; flex-direction: column; justify-content: space-between; border-radius: 23px; overflow: hidden; background: var(--sky); transition: transform .22s, box-shadow .22s; }
+  .card-content { padding: clamp(20px, 2.1vw, 32px) clamp(18px, 2vw, 30px) 0; }
+  .card-head { display: flex; align-items: center; gap: clamp(10px, 3.7cqi, 15px); }
+  .app-icon { width: clamp(40px, 14.35cqi, 56px); }
+  .card-head h3 { font-size: clamp(18px, 6.22cqi, 25px); }
+  .card-head span { display: block; color: #465a64; font-weight: 520; font-size: 14px; margin-top: 3px; }
+  .go { margin-left: auto; background: #ffffffc9; display: grid; place-items: center; height: min(9.7cqi, 38px); width: min(9.7cqi, 38px); flex: none; border-radius: 50%; transition: color .2s, background .2s; }
+  .card p { margin-top: 21px; color: #2d4353; line-height: 1.5; font-size: clamp(16px, 1.2vw, 18px); }
+  .art { width: 100%; margin-top: 5px; mask-image: linear-gradient(transparent, black 16%); }
+  .card:hover { transform: translateY(-5px); box-shadow: 0 12px 24px #192c4014; }
+  .card:hover .go, .card:focus-visible .go { background: var(--ink); color: white; }
+  .future { display: flex; align-items: center; gap: 24px; padding: 32px 4px 0; }
+  .future h3 { margin: 5px 0 4px; }
+  .future p { font-size: 16px; }
+  .future a { margin-left: auto; flex: none; }
+  @media(max-width: 1170px) {
+    .card-head h3 { font-size: min(6.28cqi, 20px); }
+    .card-head { gap: 10px; }
+    .go { width: 30px; height: 30px; }
+    .go :global(svg) { width: 17px; }
+    .future { gap: 15px; }
+  }
+  @media(max-width: 940px) and (min-width: 761px) {
+    .card-head { display: grid; grid-template-columns: 1fr auto; }
+    .go { grid-column: 2; grid-row: 1; }
+    .card-head > div:first-of-type { grid-column: span 2; }
+    .card p { margin-top: 12px; }
+  }
+  @media(max-width: 760px) {
+    .cards { grid-template-columns: 1fr; gap: 22px; }
+    .card-content { padding: 26px 26px 0; }
+    .card-head { gap: 14px; }
+    .app-icon { width: 50px; }
+    .card-head h3 { font-size: clamp(21px, 5.3vw, 25px); }
+    .go { width: 36px; height: 36px; }
+    .card p { margin-top: 17px; font-size: 17px; }
+    .future { margin-top: 14px; flex-flow: column; align-items: flex-start; }
+    .future a { margin: 0; }
+    .future > svg:first-child { width: 58px; height: 58px; }
+  }
+  @media(max-width: 385px) {
+    .card-content { padding: 20px 18px 0; }
+    .card-head { gap: 10px; }
+    .card-head h3 { font-size: 19px; }
+    .app-icon { width: 42px; }
+  }
+  @media(max-width: 345px) {
+    .go { width: 30px; height: 30px; }
+    .card-head h3 { font-size: 18px; }
+  }
+</style>

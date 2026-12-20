@@ -1,0 +1,82 @@
+---
+import '../styles/global.css';
+import Header from '../components/Header.astro';
+import Contact from '../components/Contact.astro';
+import Icon from '../components/Icon.astro';
+import { products, email } from '../lib/products';
+
+interface Props {
+  title: string;
+  description: string;
+  image?: string;
+  article?: boolean;
+  canonical?: string;
+}
+const { title, description, image = '/art/landscape.webp', article = false, canonical = Astro.url.pathname } = Astro.props;
+const url = new URL(canonical, Astro.site);
+---
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8"/>
+    <meta name="viewport" content="width=device-width, initial-scale=1"/>
+    <title>{title}</title>
+    <meta name="description" content={description}/>
+    <link rel="canonical" href={url}/>
+    <meta property="og:title" content={title}/>
+    <meta property="og:type" content={article ? 'article' : 'website'}/>
+    <meta property="og:description" content={description}/>
+    <meta property="og:image" content={new URL(image, Astro.site)}/>
+    <meta property="og:url" content={url}/>
+    <meta name="twitter:card" content="summary_large_image"/>
+    <meta name="theme-color" content="#fffefa"/>
+    <link rel="icon" href="/favicon.png" type="image/png"/>
+    <link rel="alternate" type="application/rss+xml" title="Bleext Blog" href="/feed/rss.xml"/>
+    <slot name="head"/>
+  </head>
+  <body>
+    <a href="#main" class="skip btn">Skip to content</a>
+    <Header/>
+    <main id="main"><slot/></main>
+    <footer>
+      <div class="wrap">
+        <div class="columns">
+          <div class="identity">
+            <a href="/" aria-label="Bleext home"><img class="brand" src="/logo.png" alt="Bleext" width="1458" height="532"/></a>
+            <a href={`mailto:${email}`} class="text-link">{email} <Icon name="upRight" size={16}/></a>
+          </div>
+          <div>
+            <h2>Products</h2>
+            {products.map(product => <a href={`/products/${product.slug}/`}>{product.name}</a>)}
+          </div>
+          <div>
+            <h2>Company</h2>
+            <a href="/#about">About us</a>
+            <a href="/blog/">Blog</a>
+            <a href={`mailto:${email}`} data-contact>Get in touch</a>
+          </div>
+        </div>
+        <div class="bottom">
+          <span>© {new Date().getFullYear()} Bleext LLC</span>
+          <a href="/feed/rss.xml"><Icon name="rss" size={16}/> RSS feed</a>
+        </div>
+      </div>
+    </footer>
+    <Contact/>
+  </body>
+</html>
+<style>
+  footer { background: #f4f6f3; font-size: 16px; }
+  .columns { display: grid; grid-template-columns: 2fr 1fr .7fr; padding-block: 56px; gap: 30px; }
+  .columns > div { display: flex; flex-direction: column; align-items: flex-start; gap: 12px; }
+  .identity .brand { margin-bottom: 14px; }
+  h2 { font: 700 17px/1.2 "DM Sans", system-ui, sans-serif; letter-spacing: -.01em; margin-bottom: 6px; }
+  footer a:hover { color: var(--blue); text-decoration: underline; text-underline-offset: .2em; }
+  .bottom { padding-block: 24px; border-top: 1px solid var(--line); display: flex; justify-content: space-between; color: var(--text); font-size: 14px; }
+  .bottom a { display: flex; align-items: center; gap: 7px; }
+  @media (max-width: 650px) {
+    .columns { grid-template-columns: 1.25fr 1fr; padding-block: 40px; font-size: 15px; }
+    .identity { grid-column: 1/-1; }
+    .identity .brand { margin-bottom: 0; }
+  }
+</style>

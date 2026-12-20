@@ -1,0 +1,96 @@
+---
+import Icon from './Icon.astro';
+import { email, products } from '../lib/products';
+const blog = /^\/(blog|post|category|author|tag|page)\//.test(Astro.url.pathname);
+---
+<header class="site-head">
+  <div class="wrap bar">
+    <a href="/" aria-label="Bleext home"><img class="brand" src="/logo.png" width="1458" height="532" alt="Bleext" /></a>
+    <button class="toggle" aria-label="Open navigation" aria-expanded="false" aria-controls="navigation" type="button">
+      <Icon name="menu" size={25}/><Icon name="close" size={25}/>
+    </button>
+    <nav id="navigation" aria-label="Main">
+      <details class="dropdown">
+        <summary>Products <Icon name="chevron" size={16}/></summary>
+        <div class="options">
+          {products.map(p => (
+            <a href={`/products/${p.slug}/`}>
+              <img width="34" height="34" alt="" class="app-icon" src={`/products/${p.key}/${p.icon}`}/>
+              {p.name}
+            </a>
+          ))}
+          <a href="/#products">All products <Icon name="arrow" size={17}/></a>
+        </div>
+      </details>
+      <a href="/#about">About us</a>
+      <a href="/blog/" aria-current={blog ? 'page' : undefined}>Blog</a>
+    </nav>
+    <a class="btn contact" href={`mailto:${email}`} data-contact>Get in touch <Icon name="upRight" size={17}/></a>
+  </div>
+</header>
+<script>
+  const header = document.querySelector('.site-head')!;
+  const toggle = header.querySelector('button')!;
+  const details = header.querySelector('details')!;
+  const isOpen = () => toggle.getAttribute('aria-expanded') === 'true';
+
+  function toggleMenu(open: boolean) {
+    toggle.setAttribute('aria-expanded', String(open));
+    toggle.setAttribute('aria-label', open ? 'Close navigation' : 'Open navigation');
+    if (!open) details.open = false;
+  }
+  toggle.addEventListener('click', () => toggleMenu(!isOpen()));
+  document.addEventListener('click', (event) => {
+    const target = event.target as Element;
+    if (!details.contains(target) || target.closest('a')) details.open = false;
+    if (!header.contains(target) || target.closest('a')) toggleMenu(false);
+  });
+  document.addEventListener('keydown', event => {
+    if (event.key !== 'Escape') return;
+    if (details.open) {
+      details.open = false;
+      details.querySelector('summary')!.focus();
+    } else if (isOpen()) {
+      toggleMenu(false);
+      toggle.focus();
+    }
+  });
+  document.addEventListener('focusin', event => {
+    if (!details.contains(event.target as Node)) details.open = false;
+    if (!header.contains(event.target as Node)) toggleMenu(false);
+  });
+</script>
+<style>
+  .site-head { position: relative; z-index: 5; background: var(--paper); border-bottom: 1px solid #162f4614; }
+  .bar { height: clamp(78px, 6.2vw, 92px); display: grid; grid-template-columns: 1fr auto 1fr; align-items: center; }
+  .bar > a { justify-self: start; }
+  .bar .contact { justify-self: end; font-size: 15px; gap: 12px; min-height: 44px; padding: 0 22px; }
+  nav, summary { display: flex; align-items: center; }
+  nav { font-weight: 560; gap: clamp(32px, 3.25vw, 54px); }
+  summary { list-style: none; cursor: pointer; gap: 6px; }
+  summary::-webkit-details-marker { display: none; }
+  summary, nav > a { padding-block: 12px; }
+  summary:hover, nav a:hover, nav [aria-current], details[open] summary { color: var(--blue); }
+  details[open] summary :global(svg) { transform: rotate(180deg); }
+  .dropdown { position: relative; }
+  .options { position: absolute; left: -20px; top: calc(100% + 5px); background: white; padding: 10px; border-radius: 18px; border: 1px solid var(--line); box-shadow: 0 12px 40px #0f25371c; width: 268px; }
+  .options a { display: flex; align-items: center; gap: 13px; padding: 11px 14px; border-radius: 10px; }
+  .options a:hover { background: #f3f8fa; }
+  .options a:last-child { justify-content: space-between; color: var(--blue); font-size: 15px; margin-top: 6px; }
+  .toggle { display: none; }
+  @media(max-width: 720px) {
+    .bar { height: 72px; grid-template-columns: 1fr auto auto; gap: 18px; }
+    .bar .contact { grid-area: 1 / 2; font-size: 14px; padding: 0 16px; min-height: 40px; gap: 8px; }
+    .toggle { display: grid; grid-area: 1 / 3; min-height: 44px; align-items: center; padding: 0 6px; margin-right: -6px; }
+    .toggle[aria-expanded=false] :global(svg:last-child), .toggle[aria-expanded=true] :global(svg:first-child) { display: none; }
+    nav { position: absolute; top: 100%; left: 0; width: 100%; padding: 12px var(--gutter) 22px; background: var(--paper); box-shadow: 0 14px 20px #102c4017; align-items: stretch; flex-direction: column; gap: 0; }
+    .toggle[aria-expanded=false] + nav { display: none; }
+    summary { justify-content: space-between; }
+    .options { position: static; width: auto; box-shadow: none; padding: 4px; }
+    .options a { padding: 9px 12px; }
+  }
+  @media(max-width: 370px) {
+    .bar { gap: 12px; }
+    .bar .contact { padding: 0 13px; }
+  }
+</style>

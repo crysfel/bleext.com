@@ -1,2 +1,8 @@
-raw/
+node_modules/
+dist/
+.astro/
 .DS_Store
+.env*
+!.env.example
+bleext-static.zip
+previews/
